@@ -21,6 +21,7 @@ import {
 import { usePatient } from "./_context/PatientContext";
 import AddSugarModal from "@/components/AddSugarModal";
 import AddBPModal from "@/components/AddBPModal";
+import { BPChart, AvgBloodPressure } from "@/components/BPWidgets";
 import { supabase } from "@/lib/supabaseClient";
 import {
   LineChart,
@@ -415,22 +416,22 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowAddBP(true)}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              title="Add Blood Pressure"
-            >
-              <FontAwesomeIcon icon={faPlusCircle} />
-              Add Blood Pressure
-            </button>
-
-            <button
-              type="button"
               onClick={() => setShowAdd(true)}
               className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
               title="Add Sugar"
             >
               <FontAwesomeIcon icon={faPlusCircle} />
               Add Sugar
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowAddBP(true)}
+              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              title="Add Blood Pressure"
+            >
+              <FontAwesomeIcon icon={faPlusCircle} />
+              Add Blood Pressure
             </button>
           </div>
         </div>
@@ -535,16 +536,7 @@ export default function DashboardPage() {
 
             <div className="mt-3 text-sm text-slate-800">{a1cNote}</div>
 
-            <div className="mt-4 pt-3 border-t border-slate-200/70 text-sm flex items-center justify-between">
-              <span className="text-slate-700 font-medium">
-                Average Blood Pressure
-              </span>
-              <span className="tabular-nums text-slate-900">
-                {Number.isFinite(avgSys) && Number.isFinite(avgDia)
-                  ? `${Math.round(avgSys)}/${Math.round(avgDia)} mmHg`
-                  : "—"}
-              </span>
-            </div>
+            <AvgBloodPressure sys={avgSys} dia={avgDia} />
           </section>
 
           {/* KPIs */}
@@ -727,6 +719,9 @@ export default function DashboardPage() {
               </>
             )}
           </section>
+
+          {/* Blood pressure graph */}
+          <BPChart data={bp} href="/dashboard/blood-pressure" />
         </div>
       </main>
 
