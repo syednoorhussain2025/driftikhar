@@ -1,0 +1,53 @@
+name: Database backup
+
+# Daily encrypted dump of the Supabase database (public + auth schemas).
+# Each run uploads a NEW artifact (db-backup-YYYY-MM-DD) kept for 90 days.
+on:
+  schedule:
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Dump database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --no-owner --no-privileges \
+            --schema=public --schema=auth \
+            | gzip > backup.sql.gz
+          test -s backup.sql.gz
+          echo "Dump size: $(du -h backup.sql.gz | cut -f1)"
+
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase "$BACKUP_PASSPHRASE" \
+            -o backup.sql.gz.gpg backup.sql.gz
+          rm backup.sql.gz
+
+      - name: Set date
+        run: echo "DATE=$(date -u +%F)" >> "$GITHUB_ENV"
+
+      - name: Upload backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ env.DATE }}
+          path: backup.sql.gz.gpg
+          retention-days: 90
+          if-no-files-found: error
