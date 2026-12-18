@@ -25,12 +25,21 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "SUPABASE_DB_URL secret is missing or empty"; exit 1
+          fi
           /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
             --no-owner --no-privileges \
             --schema=public --schema=auth \
-            | gzip > backup.sql.gz
-          test -s backup.sql.gz
-          echo "Dump size: $(du -h backup.sql.gz | cut -f1)"
+            -f backup.sql
+          size=$(stat -c%s backup.sql)
+          echo "Dump size: $size bytes"
+          if [ "$size" -lt 5000 ]; then
+            echo "Dump is suspiciously small"; exit 1
+          fi
+          grep -q "CREATE TABLE public.glucose_readings" backup.sql
+          gzip backup.sql
 
       - name: Encrypt
         env:
