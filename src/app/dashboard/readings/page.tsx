@@ -44,6 +44,10 @@ function prettyType(tag?: string | null) {
       return "Pre Lunch";
     case "2h_lunch":
       return "2hr after Lunch";
+    case "pre_dinner":
+      return "Before Dinner";
+    case "2h_dinner":
+      return "2hr after Dinner";
     case "random":
       return "Random";
     default:

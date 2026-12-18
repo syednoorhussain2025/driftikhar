@@ -66,6 +66,8 @@ type UiType =
   | "2h_breakfast"
   | "pre_lunch"
   | "2h_lunch"
+  | "pre_dinner"
+  | "2h_dinner"
   | "random";
 
 const UI_TYPES: { value: UiType; label: string; icon: any }[] = [
@@ -74,6 +76,8 @@ const UI_TYPES: { value: UiType; label: string; icon: any }[] = [
   { value: "2h_breakfast", label: "2Hrs after Breakfast", icon: faMugSaucer },
   { value: "pre_lunch", label: "Pre Lunch", icon: faUtensils },
   { value: "2h_lunch", label: "2Hrs after Lunch", icon: faClock },
+  { value: "pre_dinner", label: "Before Dinner", icon: faUtensils },
+  { value: "2h_dinner", label: "2Hrs after Dinner", icon: faClock },
   { value: "random", label: "Random", icon: faShuffle },
 ];
 

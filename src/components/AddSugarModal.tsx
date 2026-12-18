@@ -12,7 +12,14 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 type Unit = "mgdl" | "mmol";
-type UiType = "fasting" | "2h_breakfast" | "pre_lunch" | "2h_lunch" | "random";
+type UiType =
+  | "fasting"
+  | "2h_breakfast"
+  | "pre_lunch"
+  | "2h_lunch"
+  | "pre_dinner"
+  | "2h_dinner"
+  | "random";
 type DbTag = UiType; // DB enum matches UI exactly
 
 type Reading = {
@@ -40,6 +47,8 @@ const TYPE_OPTIONS: { value: UiType; label: string; dbTag: DbTag }[] = [
   },
   { value: "pre_lunch", label: "Pre Lunch", dbTag: "pre_lunch" },
   { value: "2h_lunch", label: "2Hrs after Lunch", dbTag: "2h_lunch" },
+  { value: "pre_dinner", label: "Before Dinner", dbTag: "pre_dinner" },
+  { value: "2h_dinner", label: "2Hrs after Dinner", dbTag: "2h_dinner" },
   { value: "random", label: "Random", dbTag: "random" },
 ];
 
